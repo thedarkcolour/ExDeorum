@@ -217,7 +217,8 @@ public class ExDeorumJeiPlugin implements IModPlugin {
         var fluidIngredientType = fluidHelper.getFluidIngredientType();
         var recipes = new ArrayList<CrucibleHeatSourceRecipe>();
 
-        XeiUtil.addCrucibleHeatRecipes((heat, state) -> {
+        var recipeManager = Objects.requireNonNull(Minecraft.getInstance().level).getRecipeManager();
+        XeiUtil.addCrucibleHeatRecipes(recipeManager, (heat, state) -> {
             if (state.getBlock() instanceof LiquidBlock liquid) {
                 recipes.add(new CrucibleHeatSourceRecipe(heat, state, fluidIngredientType, fluidHelper.create(liquid.getFluid(), 1000)));
             } else {
