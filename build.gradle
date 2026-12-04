@@ -61,7 +61,6 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // Exclude compat packages for libraries without 1.26.1 support yet
 sourceSets.main.java.exclude(
     '**/compat/emi/**',
-    '**/compat/jade/**',
     '**/compat/kubejs/**',
     '**/compat/top/**'
 )
@@ -108,6 +107,7 @@ repositories {
         content {
             includeModule("maven.modrinth", "oculus")
             includeModule("maven.modrinth", "embeddium")
+            includeModule("maven.modrinth", "jade")
         }
     }
     maven {
@@ -122,7 +122,7 @@ dependencies {
     //    transitive = false
     //}
     // JADE OPTIONAL
-    //implementation("curse.maven:jade-324717:6291517")
+    compileOnly("maven.modrinth:jade:${jade_version}")
     // JEI OPTIONAL
     compileOnly("mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}")
     runtimeOnly("mezz.jei:jei-${mc_version}-neoforge:${jei_version}")
