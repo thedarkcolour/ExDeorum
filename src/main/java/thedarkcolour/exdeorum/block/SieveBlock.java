@@ -54,17 +54,4 @@ public class SieveBlock extends EBlock {
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
-
-    @Override
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (level.getBlockEntity(pos) instanceof AbstractSieveBlockEntity sieve) {
-            var mesh = sieve.getLogic().getMesh();
-
-            if (!mesh.isEmpty()) {
-                dropItem(level, pos, mesh);
-            }
-        }
-
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    }
 }

@@ -65,19 +65,6 @@ public class BarrelBlock extends ETankBlock {
     }
 
     @Override
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
-            var item = barrel.getItem();
-
-            if (!item.isEmpty()) {
-                EBlock.dropItem(level, pos, item);
-            }
-        }
-
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-    }
-
-    @Override
     public void neighborChanged(BlockState pState, Level level, BlockPos pos, Block pBlock, @org.jetbrains.annotations.Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean pIsMoving) {
         if (level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
             barrel.tryInWorldFluidMixing();
