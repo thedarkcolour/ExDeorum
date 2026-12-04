@@ -101,12 +101,22 @@ public class InfestedLeavesBlock extends LeavesBlock implements EntityBlock {
         return (type == EBlockEntities.INFESTED_LEAVES.get()) ? (BlockEntityTicker<T>) new InfestedLeavesBlockEntity.Ticker() : null;
     }
 
+    // Player-aware pick (NeoForge): hand the real player to the mimicked leaves.
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+        if (level.getBlockEntity(pos) instanceof InfestedLeavesBlockEntity leaves) {
+            return leaves.getMimic().getCloneItemStack(pos, level, includeData, player);
+        }
+        return super.getCloneItemStack(level, pos, state, includeData, player);
+    }
+
+    // Vanilla pick without a player: stay on the vanilla path, never pass a null player to NeoForge's overload.
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         if (level.getBlockEntity(pos) instanceof InfestedLeavesBlockEntity leaves) {
-            return leaves.getMimic().getCloneItemStack(pos, level, includeData, null);
+            return leaves.getMimic().getCloneItemStack(level, pos, includeData);
         }
-        return state.getCloneItemStack(pos, level, includeData, null);
+        return super.getCloneItemStack(level, pos, state, includeData);
     }
 
     @Override
