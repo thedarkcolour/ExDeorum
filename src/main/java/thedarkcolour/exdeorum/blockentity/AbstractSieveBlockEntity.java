@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import thedarkcolour.exdeorum.block.EBlock;
 import thedarkcolour.exdeorum.blockentity.logic.SieveLogic;
 import thedarkcolour.exdeorum.config.EConfig;
 
@@ -87,6 +88,19 @@ public abstract class AbstractSieveBlockEntity extends EBlockEntity implements S
     @Override
     public SieveLogic getLogic() {
         return this.logic;
+    }
+
+    // Since 1.21.5 the block entity is already gone when Block#affectNeighborsAfterRemoval runs,
+    // so the mesh is dropped here, while the block entity still exists.
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            var mesh = this.logic.getMesh();
+
+            if (!mesh.isEmpty()) {
+                EBlock.dropItem(this.level, pos, mesh);
+            }
+        }
     }
 
     @Override

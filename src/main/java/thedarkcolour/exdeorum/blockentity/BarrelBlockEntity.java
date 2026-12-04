@@ -57,6 +57,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.block.BarrelBlock;
+import thedarkcolour.exdeorum.block.EBlock;
 import thedarkcolour.exdeorum.blockentity.helper.FluidHelper;
 import thedarkcolour.exdeorum.client.CompostColors;
 import thedarkcolour.exdeorum.config.EConfig;
@@ -198,6 +199,19 @@ public class BarrelBlockEntity extends ETankBlockEntity {
 
     public ItemStack getItem() {
         return this.item.getStackInSlot(0);
+    }
+
+    // Since 1.21.5 the block entity is already gone when Block#affectNeighborsAfterRemoval runs,
+    // so the contents are dropped here, while the block entity still exists.
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            var item = getItem();
+
+            if (!item.isEmpty()) {
+                EBlock.dropItem(this.level, pos, item);
+            }
+        }
     }
 
     private void setItem(ItemStack item) {
