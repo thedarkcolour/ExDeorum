@@ -20,12 +20,11 @@ package thedarkcolour.exdeorum.compat.jade;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec2;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 import thedarkcolour.exdeorum.blockentity.logic.SieveLogic;
 import thedarkcolour.exdeorum.compat.CompatUtil;
 
@@ -42,9 +41,9 @@ enum SieveComponentProvider implements IBlockComponentProvider {
             }
             if (accessor.getPlayer().isShiftKeyDown()) {
                 var mesh = logic.getMesh();
-                var element = IElementHelper.get().item(mesh);
-                tooltip.add(element);
-                tooltip.append(IElementHelper.get().text(Component.translatable(mesh.getDescriptionId())).translate(new Vec2(2f, 6f)));
+                tooltip.add(JadeUI.item(mesh));
+                tooltip.append(JadeUI.spacer(2, 0));
+                tooltip.append(JadeUI.text(mesh.getHoverName()).alignSelfCenter());
 
                 CompatUtil.addEnchantmentsTooltip(mesh, accessor.getLevel(), tooltip::add);
             }

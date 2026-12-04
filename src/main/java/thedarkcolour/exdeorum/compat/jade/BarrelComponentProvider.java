@@ -25,7 +25,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 import thedarkcolour.exdeorum.blockentity.BarrelBlockEntity;
 
 enum BarrelComponentProvider implements IBlockComponentProvider {
@@ -51,7 +51,7 @@ enum BarrelComponentProvider implements IBlockComponentProvider {
             }
             if (accessor.getPlayer().isShiftKeyDown()) {
                 var fluid = barrel.getTank().getFluid();
-                tooltip.add(IElementHelper.get().fluid(JadeFluidObject.of(fluid.getFluid(), fluid.getAmount())));
+                tooltip.add(JadeUI.fluid(JadeFluidObject.of(fluid.getFluid(), fluid.getAmount())));
             }
         }
     }
