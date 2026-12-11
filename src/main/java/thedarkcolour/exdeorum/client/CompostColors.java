@@ -44,20 +44,13 @@ import org.joml.Vector3i;
 import thedarkcolour.exdeorum.ExDeorum;
 
 import javax.imageio.ImageIO;
-import java.awt.Color;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.awt.*;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.StringTokenizer;
 import java.util.stream.Collectors;
 
 // ExDeorum comes with a precomputed list of vanilla colors, since textures don't exist on the server.
@@ -120,9 +113,10 @@ public class CompostColors {
                         int width = sprite.contents().width();
                         int height = sprite.contents().height();
                         int pixels = 0;
-                        int totalR = 0;
-                        int totalG = 0;
-                        int totalB = 0;
+                        // use longs to avoid integer overflow like in #185
+                        long totalR = 0;
+                        long totalG = 0;
+                        long totalB = 0;
 
                         for (int i = sprite.x; i < sprite.x + width; i++) {
                             for (int j = sprite.y; j < sprite.y + height; j++) {
@@ -184,9 +178,9 @@ public class CompostColors {
                                         int width = img.getWidth();
                                         int height = img.getHeight();
                                         int pixels = 0;
-                                        int totalR = 0;
-                                        int totalG = 0;
-                                        int totalB = 0;
+                                        long totalR = 0;
+                                        long totalG = 0;
+                                        long totalB = 0;
 
                                         for (int x = 0; x < width; x++) {
                                             for (int y = 0; y < height; y++) {
@@ -285,12 +279,12 @@ public class CompostColors {
         return null;
     }
 
-    private static void putColor(int pixels, int totalR, int totalG, int totalB, Item item) {
+    private static void putColor(int pixels, long totalR, long totalG, long totalB, Item item) {
         if (pixels > 0 && (totalR | totalG | totalB) != 0) {
             var tint = getTint(item);
             Color c;
             if (tint == 0) {
-                c = new Color(totalR / pixels, totalG / pixels, totalB / pixels).brighter();
+                c = new Color((int) (totalR / pixels), (int) (totalG / pixels), (int) (totalB / pixels)).brighter();
             } else {
                 c = new Color(
                         ((float) totalR / pixels / 255f) * ((tint >> 16 & 0xff) / 255f),
