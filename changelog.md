@@ -1,3 +1,6 @@
+## Ex Deorum 1.53
+- Add missing null check to fix Compost color computation crash with some unparseable images (#173)
+
 ## Ex Deorum 1.52
 - Avoid unsafe crucible block entity lookups during chunk loading, thanks to FrozenGalaxy/DeadSix (#186)
 

@@ -173,7 +173,14 @@ public class CompostColors {
 
                                 if (Files.exists(texturePath)) {
                                     try (var stream = Files.newInputStream(texturePath)) {
+                                        @Nullable
                                         var img = ImageIO.read(stream);
+
+                                        if (img == null) {
+                                            ExDeorum.LOGGER.warn("Could not decode texture file for item {}:{}, skipping compost color", modid, id);
+                                            continue;
+                                        }
+
                                         int width = img.getWidth();
                                         int height = img.getHeight();
                                         int pixels = 0;
@@ -200,6 +207,9 @@ public class CompostColors {
                                         }
                                     } catch (IOException exception) {
                                         ExDeorum.LOGGER.error("Failed to read texture file for item {}:{}", modid, id);
+                                    } catch (Throwable t) {
+                                        // log just in case so future bug reports have IDs associated with them
+                                        ExDeorum.LOGGER.error("Failed to compute compost color for item {}:{}", modid, id, t);
                                     }
                                 }
                             }
