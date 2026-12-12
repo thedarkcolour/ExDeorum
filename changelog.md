@@ -1,6 +1,7 @@
 ## Ex Deorum 1.53
 - Add missing null check to fix Compost color computation crash with some unparseable images (#173)
 - Fix integer overflow causing out of bounds errors during Compost color computation (#185)
+- Fix Porcelain Lava Bucket not disappearing when pouring into Stone Barrel (#123)
 
 ## Ex Deorum 1.52
 - Avoid unsafe crucible block entity lookups during chunk loading, thanks to FrozenGalaxy/DeadSix (#186)

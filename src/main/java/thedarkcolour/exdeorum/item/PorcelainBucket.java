@@ -57,7 +57,6 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.registry.EFluids;
 import thedarkcolour.exdeorum.registry.EItems;
@@ -241,14 +240,12 @@ public class PorcelainBucket extends Item {
         }
 
         @Override
-        @NotNull
         public ItemStack getContainer() {
             return this.container;
         }
 
         @Override
-        @NotNull
-        public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
             return ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(cap, this.holder);
         }
 
@@ -258,7 +255,6 @@ public class PorcelainBucket extends Item {
         }
 
         @Override
-        @NotNull
         public FluidStack getFluidInTank(int tank) {
             return getFluid();
         }
@@ -269,7 +265,7 @@ public class PorcelainBucket extends Item {
         }
 
         @Override
-        public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+        public boolean isFluidValid(int tank, FluidStack stack) {
             return stack.getFluid() == Fluids.LAVA || stack.getFluid() == Fluids.WATER || stack.getFluid() == EFluids.WITCH_WATER.get() || (ForgeMod.MILK.isPresent() && stack.getFluid() == ForgeMod.MILK.get());
         }
 
@@ -285,7 +281,6 @@ public class PorcelainBucket extends Item {
         }
 
         @Override
-        @NotNull
         public FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) {
             if (this.container.getCount() != 1 || resource.getAmount() < 1000) {
                 return FluidStack.EMPTY;
@@ -293,7 +288,7 @@ public class PorcelainBucket extends Item {
             var stack = getFluid();
             if (!stack.isEmpty() && stack.isFluidEqual(resource)) {
                 if (action.execute()) {
-                    setFluid(FluidStack.EMPTY);
+                    emptyFluid(stack);
                 }
                 return stack;
             }
@@ -302,7 +297,6 @@ public class PorcelainBucket extends Item {
         }
 
         @Override
-        @NotNull
         public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) {
             if (this.container.getCount() != 1 || maxDrain < 1000) {
                 return FluidStack.EMPTY;
@@ -311,12 +305,20 @@ public class PorcelainBucket extends Item {
             FluidStack fluidStack = getFluid();
             if (!fluidStack.isEmpty()) {
                 if (action.execute()) {
-                    setFluid(FluidStack.EMPTY);
+                    emptyFluid(fluidStack);
                 }
                 return fluidStack;
             }
 
             return FluidStack.EMPTY;
+        }
+
+        private void emptyFluid(FluidStack drained) {
+            if (drained.getFluid() == Fluids.LAVA) {
+                this.container = ItemStack.EMPTY;
+            } else {
+                setFluid(FluidStack.EMPTY);
+            }
         }
 
         FluidStack getFluid() {
