@@ -24,6 +24,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
@@ -42,6 +43,7 @@ import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.loot.SummationGenerator;
 import thedarkcolour.exdeorum.recipe.BlockPredicate;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
+import thedarkcolour.exdeorum.recipe.cache.CrucibleHeatRecipeCache;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -240,9 +242,9 @@ public class XeiUtil {
         void accept(int heat, BlockState state);
     }
 
-    public static void addCrucibleHeatRecipes(HeatRecipeAcceptor acceptor) {
+    public static void addCrucibleHeatRecipes(RecipeManager recipeManager, HeatRecipeAcceptor acceptor) {
         var values = new Object2IntOpenHashMap<Block>();
-        for (var entry : RecipeUtil.getHeatSources()) {
+        for (var entry : new CrucibleHeatRecipeCache(recipeManager).getEntries()) {
             var state = entry.getKey();
             var block = state.getBlock();
 
