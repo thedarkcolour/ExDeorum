@@ -328,8 +328,9 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                     }
                 }
 
-                // Otherwise, mix the item's fluid into the barrel's fluid
-                var itemFluidCapOptional = playerItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+                // The handler may return its backing stack as the container after draining.
+                var additiveContainer = playerItem.copyWithCount(1);
+                var itemFluidCapOptional = additiveContainer.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
                 if (itemFluidCapOptional.isPresent()) {
                     var itemFluidCap = itemFluidCapOptional.get();
                     var itemFluid = itemFluidCap.drain(1000, IFluidHandler.FluidAction.SIMULATE);
@@ -338,20 +339,23 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                     // If draining item fluid was possible and tank has enough fluid to mix...
                     if (recipe != null && this.tank.getFluidAmount() >= recipe.baseFluidAmount && itemFluid.getAmount() == 1000) {
                         if (!level.isClientSide) {
+                            if (recipe.consumesAdditive && !itemFluidCap.drain(itemFluid, IFluidHandler.FluidAction.EXECUTE).isFluidStackIdentical(itemFluid)) {
+                                return InteractionResult.FAIL;
+                            }
+
                             this.tank.drain(recipe.baseFluidAmount, IFluidHandler.FluidAction.EXECUTE);
                             ItemStack result = new ItemStack(recipe.result);
                             result.setTag(recipe.getResultNbt());
                             setItem(result);
 
-                            if (recipe.consumesAdditive) {
-                                itemFluidCap.drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                                if (!player.getAbilities().instabuild) {
+                            if (recipe.consumesAdditive && !player.getAbilities().instabuild) {
+                                ItemStack container = itemFluidCap.getContainer();
+                                if (playerItem.getCount() == 1) {
+                                    player.setItemInHand(hand, container);
+                                } else {
                                     playerItem.shrink(1);
-                                    ItemStack container = itemFluidCap.getContainer();
-                                    if (!container.isEmpty()) {
-                                        if (!player.addItem(container)) {
-                                            player.drop(container, false);
-                                        }
+                                    if (!container.isEmpty() && !player.addItem(container)) {
+                                        player.drop(container, false);
                                     }
                                 }
                             }
